@@ -39,6 +39,16 @@ describe('CartService (in-memory mode)', () => {
     service = new CartService();
   });
 
+  it('combines simultaneous additions of one product in memory', async () => {
+    await Promise.all([1, 2].map(quantity =>
+      service.addItem('user-1', { productId: defaultProduct.id, quantity })
+    ));
+    const cart = await service.getCart('user-1');
+    expect(cart.items).toHaveLength(1);
+    expect(cart.items[0].quantity).toBe(3);
+    expect(cart.totalCents).toBe(3000);
+  });
+
   describe('getCart', () => {
     it('returns empty cart for a new user', async () => {
       const cart = await service.getCart('user-1');
